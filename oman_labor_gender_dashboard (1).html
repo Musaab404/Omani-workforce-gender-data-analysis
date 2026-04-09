@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oman National Labour Market — Gender Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0B0F1A;
+  --surface: #111827;
+  --surface2: #1a2237;
+  --border: #1e2d4a;
+  --text: #e2e8f0;
+  --text-dim: #8896b0;
+  --text-muted: #5a6a85;
+  --female: #E879A8;
+  --female-light: #f5a5c6;
+  --female-glow: rgba(232,121,168,0.15);
+  --male: #60A5FA;
+  --male-light: #93c5fd;
+  --male-glow: rgba(96,165,250,0.15);
+  --accent: #fbbf24;
+  --accent2: #34d399;
+  --accent3: #a78bfa;
+  --positive: #34d399;
+  --negative: #f87171;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+.grain {
+  position: fixed;
+  inset: 0;
+  opacity: 0.03;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  z-index: 9999;
+}
+
+.container { max-width: 1400px; margin: 0 auto; padding: 40px 24px 80px; }
+
+/* HERO */
+.hero {
+  text-align: center;
+  padding: 60px 20px 50px;
+  position: relative;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -100px; left: 50%; transform: translateX(-50%);
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(232,121,168,0.08) 0%, rgba(96,165,250,0.05) 40%, transparent 70%);
+  pointer-events: none;
+}
+.hero-label {
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+.hero h1 {
+  font-family: 'Instrument Serif', serif;
+  font-size: clamp(2.5rem, 5vw, 4.2rem);
+  font-weight: 400;
+  line-height: 1.15;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, var(--text) 0%, var(--female-light) 50%, var(--male-light) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hero p {
+  color: var(--text-dim);
+  font-size: 16px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* KPI CARDS */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin: 40px 0;
+}
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s, border-color 0.3s;
+}
+.kpi:hover { transform: translateY(-2px); border-color: var(--female); }
+.kpi::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+}
+.kpi.pink::after { background: linear-gradient(90deg, var(--female), transparent); }
+.kpi.blue::after { background: linear-gradient(90deg, var(--male), transparent); }
+.kpi.gold::after { background: linear-gradient(90deg, var(--accent), transparent); }
+.kpi.green::after { background: linear-gradient(90deg, var(--accent2), transparent); }
+.kpi-label {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.kpi-value {
+  font-family: 'Instrument Serif', serif;
+  font-size: 2.4rem;
+  font-weight: 400;
+  line-height: 1.1;
+}
+.kpi-value.pink { color: var(--female); }
+.kpi-value.blue { color: var(--male); }
+.kpi-value.gold { color: var(--accent); }
+.kpi-value.green { color: var(--accent2); }
+.kpi-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  margin-top: 8px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-weight: 500;
+}
+.kpi-delta.up { color: var(--positive); background: rgba(52,211,153,0.1); }
+.kpi-delta.down { color: var(--negative); background: rgba(248,113,113,0.1); }
+
+/* SECTION */
+.section {
+  margin: 56px 0;
+}
+.section-header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.section-num {
+  font-family: 'Instrument Serif', serif;
+  font-size: 14px;
+  color: var(--female);
+  opacity: 0.6;
+}
+.section-title {
+  font-family: 'Instrument Serif', serif;
+  font-size: 1.7rem;
+  font-weight: 400;
+  color: var(--text);
+}
+.section-desc {
+  color: var(--text-dim);
+  font-size: 14px;
+  margin-bottom: 28px;
+  max-width: 700px;
+}
+.insight-callout {
+  background: var(--female-glow);
+  border-left: 3px solid var(--female);
+  padding: 16px 20px;
+  border-radius: 0 12px 12px 0;
+  margin: 20px 0 28px;
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.65;
+}
+.insight-callout strong { color: var(--female-light); }
+
+/* CHART CARD */
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 32px;
+  margin-bottom: 24px;
+}
+.chart-card h3 {
+  font-family: 'Instrument Serif', serif;
+  font-size: 1.2rem;
+  font-weight: 400;
+  margin-bottom: 4px;
+}
+.chart-card .subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+}
+.chart-wrap {
+  position: relative;
+  width: 100%;
+}
+
+/* GRID LAYOUTS */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+@media (max-width: 900px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+}
+
+/* HORIZONTAL BAR TABLE */
+.bar-table { width: 100%; }
+.bar-row {
+  display: grid;
+  grid-template-columns: 200px 1fr 80px;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.bar-row:last-child { border-bottom: none; }
+.bar-label {
+  font-size: 13px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bar-track {
+  height: 28px;
+  background: var(--surface2);
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  position: relative;
+}
+.bar-fill-male {
+  height: 100%;
+  background: linear-gradient(90deg, var(--male), rgba(96,165,250,0.6));
+  transition: width 0.8s ease;
+}
+.bar-fill-female {
+  height: 100%;
+  background: linear-gradient(90deg, rgba(232,121,168,0.6), var(--female));
+  transition: width 0.8s ease;
+}
+.bar-value {
+  font-size: 13px;
+  font-weight: 600;
+  text-align: right;
+}
+.bar-value.pink { color: var(--female); }
+
+/* GROWTH TABLE */
+.growth-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.growth-table th {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.growth-table td {
+  padding: 12px 12px;
+  font-size: 14px;
+  border-bottom: 1px solid rgba(30,45,74,0.4);
+  color: var(--text-dim);
+}
+.growth-table tr:hover td { background: rgba(232,121,168,0.03); }
+.growth-table .growth-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+.growth-pill.pos { color: var(--positive); background: rgba(52,211,153,0.1); }
+.growth-pill.neg { color: var(--negative); background: rgba(248,113,113,0.1); }
+
+/* LEGEND */
+.legend {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 16px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.legend-dot.female { background: var(--female); }
+.legend-dot.male { background: var(--male); }
+
+/* TABS */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 24px;
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 4px;
+  width: fit-content;
+}
+.tab {
+  padding: 8px 18px;
+  font-size: 13px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.tab.active {
+  background: var(--female);
+  color: var(--bg);
+  font-weight: 600;
+}
+.tab:hover:not(.active) { color: var(--text); }
+
+/* STORY */
+.story-box {
+  background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 40px;
+  margin: 48px 0;
+}
+.story-box h2 {
+  font-family: 'Instrument Serif', serif;
+  font-size: 1.8rem;
+  font-weight: 400;
+  margin-bottom: 16px;
+}
+.story-box p {
+  color: var(--text-dim);
+  font-size: 15px;
+  line-height: 1.8;
+  margin-bottom: 12px;
+}
+.story-box .highlight { color: var(--female-light); font-weight: 500; }
+.story-box .highlight-blue { color: var(--male-light); font-weight: 500; }
+.story-box .highlight-gold { color: var(--accent); font-weight: 500; }
+
+.footer {
+  text-align: center;
+  padding: 40px 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  letter-spacing: 1px;
+  border-top: 1px solid var(--border);
+  margin-top: 60px;
+}
+
+canvas { max-height: 420px; }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="container">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-label">Ministry of Labour — Open Data Analysis</div>
+  <h1>Oman National Labour Market<br>Gender Landscape</h1>
+  <p>An in-depth analysis of 470,000+ workforce records across 21 economic sectors, 11 governorates, and 11 quarters — from Q1 2023 to Q3 2025.</p>
+</div>
+
+<!-- KPI ROW -->
+<div class="kpi-row">
+  <div class="kpi pink">
+    <div class="kpi-label">Female Workforce (Latest)</div>
+    <div class="kpi-value pink">84,309</div>
+    <div class="kpi-delta up">▲ +20.1% since Q1 2023</div>
+  </div>
+  <div class="kpi blue">
+    <div class="kpi-label">Male Workforce (Latest)</div>
+    <div class="kpi-value blue">199,738</div>
+    <div class="kpi-delta up">▲ +10.7% since Q1 2023</div>
+  </div>
+  <div class="kpi gold">
+    <div class="kpi-label">Female Participation Rate</div>
+    <div class="kpi-value gold">29.7%</div>
+    <div class="kpi-delta up">▲ from 28.0% in Q1 2023</div>
+  </div>
+  <div class="kpi green">
+    <div class="kpi-label">Total Omani Workforce</div>
+    <div class="kpi-value green">284,047</div>
+    <div class="kpi-delta up">▲ +13.3% growth over period</div>
+  </div>
+</div>
+
+<!-- STORY 1 -->
+<div class="story-box">
+  <h2>The Data Story</h2>
+  <p>Between Q1 2023 and Q3 2025, Oman's national workforce grew by <span class="highlight-gold">33,347 workers</span>. But buried in the headline number is a structural shift: <span class="highlight">female workforce growth outpaced male growth nearly 2:1</span> — women gained 20.1% while men gained 10.7%. The female participation rate rose from 28.0% to 29.7%, a quiet but meaningful shift toward a more balanced labour market.</p>
+  <p>This growth isn't evenly distributed. Certain sectors like <span class="highlight">Arts & Entertainment (+71%)</span> and <span class="highlight">ICT (+44%)</span> are seeing rapid female entry, while traditional strongholds like <span class="highlight-blue">Construction</span> and <span class="highlight-blue">Mining</span> remain overwhelmingly male. Geographically, <span class="highlight">South Batinah</span> emerged as the standout — female employment there surged by 77%.</p>
+</div>
+
+<!-- SECTION 1: TIMELINE -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2 class="section-title">Workforce Growth Over Time</h2>
+  </div>
+  <p class="section-desc">Total Omani workforce split by gender, quarter by quarter. The gap persists but the trajectory favours women.</p>
+  <div class="chart-card">
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot male"></div> Male</div>
+      <div class="legend-item"><div class="legend-dot female"></div> Female</div>
+    </div>
+    <div class="chart-wrap"><canvas id="timelineChart"></canvas></div>
+  </div>
+  <div class="chart-card">
+    <h3>Female Participation Rate Trend</h3>
+    <div class="subtitle">Percentage of total Omani workforce that is female — each quarter</div>
+    <div class="chart-wrap"><canvas id="femalePctChart"></canvas></div>
+  </div>
+</div>
+
+<!-- SECTION 2: SECTORS -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <h2 class="section-title">Gender by Economic Sector</h2>
+  </div>
+  <p class="section-desc">Which sectors employ the most women? Where is gender parity closest — and furthest away?</p>
+
+  <div class="insight-callout">
+    <strong>Key finding:</strong> Education is the only sector where women outnumber men (66% female). Financial services and Professional/Scientific roles are approaching parity at 47% and 43% respectively. Construction and Mining sit below 21% female — dominated by male occupations.
+  </div>
+
+  <div class="chart-card">
+    <h3>Female Participation Rate by Sector</h3>
+    <div class="subtitle">Percentage of workforce that is female — across all quarters combined</div>
+    <div class="chart-wrap"><canvas id="sectorBarChart"></canvas></div>
+  </div>
+
+  <div class="chart-card">
+    <h3>Male vs Female Workforce by Sector</h3>
+    <div class="subtitle">Stacked view — top 12 sectors by total workforce</div>
+    <div id="sectorBars"></div>
+  </div>
+</div>
+
+<!-- SECTION 3: GROWTH -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <h2 class="section-title">Growth Story: Q1 2023 → Q3 2025</h2>
+  </div>
+  <p class="section-desc">Which sectors and governorates saw the biggest surge in female employment? Growth rates from the first to the last quarter in the dataset.</p>
+
+  <div class="insight-callout">
+    <strong>Standout:</strong> Female employment in <strong>Arts & Entertainment grew 71%</strong>, the fastest of any sector. <strong>South Batinah governorate</strong> saw a 77% female workforce surge — nearly double the next-fastest region.
+  </div>
+
+  <div class="grid-2">
+    <div class="chart-card">
+      <h3>Female Growth by Sector</h3>
+      <div class="subtitle">Q1 2023 → Q3 2025 percentage change</div>
+      <div class="chart-wrap"><canvas id="sectorGrowthChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Female vs Male Growth by Governorate</h3>
+      <div class="subtitle">Q1 2023 → Q3 2025 percentage change</div>
+      <div class="chart-wrap"><canvas id="govGrowthChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 4: GOVERNORATES -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <h2 class="section-title">Geographic Distribution</h2>
+  </div>
+  <p class="section-desc">How does female workforce participation vary across Oman's 11 governorates?</p>
+
+  <div class="insight-callout">
+    <strong>Regional contrast:</strong> <strong>North Al-Sharqiya</strong> leads with 44.7% female participation, followed by South Al-Sharqiya at 42.2%. Meanwhile, <strong>Al-Wusta</strong> lags at just 15.1% — likely driven by the oil & gas sector's male-heavy workforce.
+  </div>
+
+  <div class="chart-card">
+    <h3>Female Participation Rate by Governorate</h3>
+    <div class="subtitle">Percentage of total workforce that is female — all quarters combined</div>
+    <div class="chart-wrap"><canvas id="govChart"></canvas></div>
+  </div>
+
+  <div class="chart-card">
+    <h3>Workforce Volume by Governorate</h3>
+    <div class="subtitle">Absolute numbers — male vs female side by side</div>
+    <div class="chart-wrap"><canvas id="govAbsChart"></canvas></div>
+  </div>
+</div>
+
+<!-- SECTION 5: SKILL LEVEL -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <h2 class="section-title">Skill Level & Professional Roles</h2>
+  </div>
+  <p class="section-desc">Do women cluster at certain skill levels? Which professional departments have the best and worst gender balance?</p>
+
+  <div class="insight-callout">
+    <strong>Glass ceiling check:</strong> Women make up <strong>38% of both Specialist and Occupant roles</strong> — showing strong presence in higher-skill tiers. But at the <strong>Skilled (7.3%) and Low Skilled (15.3%)</strong> levels, they are severely underrepresented — these are manual/trade roles that remain male-dominated.
+  </div>
+
+  <div class="grid-2">
+    <div class="chart-card">
+      <h3>Gender Split by Skill Level</h3>
+      <div class="subtitle">Female participation rate at each tier</div>
+      <div class="chart-wrap"><canvas id="skillChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Professional Department Breakdown</h3>
+      <div class="subtitle">Female % — top departments by workforce size</div>
+      <div class="chart-wrap"><canvas id="profChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 6: PROFESSIONAL DEEP DIVE -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">06</span>
+    <h2 class="section-title">Professional Departments: The Extremes</h2>
+  </div>
+
+  <div class="insight-callout">
+    <strong>Most striking gap:</strong> <strong>Clerical Occupations</strong> are at near-perfect parity (50.1% female) — the only department that is. Meanwhile, <strong>Engineering Occupations</strong> are 98.7% male. The contrast tells a story about which professional pathways remain gender-segregated.
+  </div>
+
+  <div class="chart-card">
+    <h3>Gender Balance Spectrum</h3>
+    <div class="subtitle">Professional departments ordered from most female to most male — showing the full spectrum</div>
+    <div class="chart-wrap"><canvas id="profSpectrumChart"></canvas></div>
+  </div>
+</div>
+
+<!-- FINAL STORY -->
+<div class="story-box">
+  <h2>Key Takeaways</h2>
+  <p><span class="highlight">1. Women are entering the workforce faster than men.</span> Female employment grew 20.1% compared to 10.7% for males over the same period. If this pace holds, female participation could breach 30% by end of 2025.</p>
+  <p><span class="highlight">2. Sectoral segregation persists but is shifting.</span> Education remains the stronghold (66% female), but emerging growth in ICT (+44%), Arts (+71%), and Professional Services (+28%) suggests women are diversifying beyond traditional sectors.</p>
+  <p><span class="highlight-blue">3. Manual & trade roles remain a blind spot.</span> Skilled and Low Skilled tiers are 7% and 15% female respectively — these map to construction, engineering, and industrial occupations. This isn't just a preference gap; it reflects structural barriers in training and recruitment pipelines.</p>
+  <p><span class="highlight-gold">4. Geography matters.</span> South Batinah's 77% surge in female employment is an outlier worth investigating — what's driving it? Meanwhile, Al-Wusta's 15% female rate reflects the oil sector's composition. Regional policy should account for these extremes.</p>
+  <p><span class="highlight">5. Clerical work is the equalizer.</span> The only professional department at true parity (50-50) is Clerical Occupations. This could signal either healthy integration or over-concentration of women in administrative roles — both interpretations deserve attention from policymakers.</p>
+</div>
+
+<div class="footer">
+  Data Source: Oman Ministry of Labour — Open Data Portal (opendata.gov.om) · Q1 2023 – Q3 2025 · 470,539 records<br>
+  Analysis & Visualization by Musaab · Built with care for Oman's workforce future
+</div>
+
+</div>
+
+<script>
+// ===== DATA =====
+const timeline = [
+  {period:"2023 Q1",male:180486,female:70214,total:250700,female_pct:28.01},
+  {period:"2023 Q2",male:180940,female:68877,total:249817,female_pct:27.57},
+  {period:"2023 Q3",male:181512,female:69073,total:250585,female_pct:27.56},
+  {period:"2023 Q4",male:183102,female:70297,total:253399,female_pct:27.74},
+  {period:"2024 Q1",male:185569,female:71024,total:256593,female_pct:27.68},
+  {period:"2024 Q2",male:186373,female:70860,total:257233,female_pct:27.55},
+  {period:"2024 Q3",male:186373,female:70860,total:257233,female_pct:27.55},
+  {period:"2024 Q4",male:190761,female:74706,total:265467,female_pct:28.14},
+  {period:"2025 Q1",male:193581,female:76713,total:270294,female_pct:28.38},
+  {period:"2025 Q2",male:199738,female:84309,total:284047,female_pct:29.68},
+  {period:"2025 Q3",male:199738,female:84309,total:284047,female_pct:29.68}
+];
+
+const sectors = [
+  {name:"Construction",male:394057,female:100474,total:494531,fpct:20.32},
+  {name:"Wholesale & Retail",male:248679,female:154679,total:403358,fpct:38.35},
+  {name:"Mining & Quarrying",male:348571,female:36763,total:385334,fpct:9.54},
+  {name:"Manufacturing",male:268032,female:72072,total:340104,fpct:21.19},
+  {name:"Admin & Support",male:181553,female:63091,total:244644,fpct:25.79},
+  {name:"Transport & Storage",male:190442,female:42459,total:232901,fpct:18.23},
+  {name:"Financial & Insurance",male:104668,female:92916,total:197584,fpct:47.03},
+  {name:"Accommodation & Food",male:74978,female:35681,total:110659,fpct:32.24},
+  {name:"Professional & Scientific",male:61635,female:46698,total:108333,fpct:43.11},
+  {name:"Education",male:31423,female:61307,total:92730,fpct:66.11},
+  {name:"ICT",male:39620,female:31951,total:71571,fpct:44.65},
+  {name:"Health & Social Work",male:21766,female:22534,total:44300,fpct:50.87},
+  {name:"Public Administration",male:21927,female:10164,total:32091,fpct:31.67},
+  {name:"Electricity & Gas",male:22137,female:5140,total:27277,fpct:18.85},
+  {name:"Real Estate",male:14284,female:7527,total:21811,fpct:34.51},
+  {name:"Water Supply",male:14024,female:3535,total:17559,fpct:20.13},
+  {name:"Other Services",male:7815,female:5344,total:13159,fpct:40.61},
+  {name:"Agriculture",male:10284,female:2038,total:12322,fpct:16.54},
+  {name:"Arts & Entertainment",male:6970,female:3743,total:10713,fpct:34.94}
+];
+
+const govs = [
+  {name:"Muscat",male:1470904,female:535737,total:2006641,fpct:26.70},
+  {name:"North Batinah",male:123921,female:67192,total:191113,fpct:35.16},
+  {name:"Dhofar",male:89422,female:54726,total:144148,fpct:37.97},
+  {name:"South Batinah",male:49328,female:31448,total:80776,fpct:38.93},
+  {name:"Al-Dakhiliyah",male:48581,female:23023,total:71604,fpct:32.15},
+  {name:"South Al-Sharqiya",male:27451,female:20013,total:47464,fpct:42.16},
+  {name:"Al-Wusta",male:26060,female:4639,total:30699,fpct:15.11},
+  {name:"Al-Buraimi",male:19175,female:8835,total:28010,fpct:31.54},
+  {name:"Al-Dhahirah",male:18326,female:9064,total:27390,fpct:33.09},
+  {name:"North Al-Sharqiya",male:12519,female:10111,total:22630,fpct:44.68},
+  {name:"Musandam",male:3896,female:1548,total:5444,fpct:28.43}
+];
+
+const skills = [
+  {name:"Occupant",male:544016,female:335306,total:879322,fpct:38.13},
+  {name:"Specialist",male:400781,female:245796,total:646577,fpct:38.01},
+  {name:"Low Skilled",male:470945,female:85307,total:556252,fpct:15.34},
+  {name:"Skilled",male:416082,female:32656,total:448738,fpct:7.28},
+  {name:"Technician",male:233483,female:111241,total:344724,fpct:32.27}
+];
+
+const profDepts = [
+  {name:"Clerical",male:287383,female:288716,total:576099,fpct:50.12},
+  {name:"Engineering",male:511314,female:6674,total:517988,fpct:1.29},
+  {name:"Services",male:374031,female:75763,total:449794,fpct:16.84},
+  {name:"Scientific & Technical Specialists",male:246901,female:177922,total:424823,fpct:41.88},
+  {name:"Technical Subjects Technicians",male:233483,female:111241,total:344724,fpct:32.27},
+  {name:"Admin Directors & Managers",male:151472,female:67457,total:218929,fpct:30.81},
+  {name:"Sales",male:97616,female:74186,total:171802,fpct:43.18},
+  {name:"Industrial & Chemical",male:158827,female:7997,total:166824,fpct:4.79},
+  {name:"Agriculture & Stock-Breeding",male:4280,female:350,total:4630,fpct:7.56}
+];
+
+const sectorGrowth = [
+  {name:"Arts & Entertainment",fg:71.10,mg:28.01},
+  {name:"ICT",fg:43.73,mg:49.09},
+  {name:"Other Services",fg:42.86,mg:19.89},
+  {name:"Real Estate",fg:35.65,mg:56.17},
+  {name:"Accommodation & Food",fg:31.55,mg:17.18},
+  {name:"Water Supply",fg:31.29,mg:19.94},
+  {name:"Mining & Quarrying",fg:28.46,mg:12.34},
+  {name:"Professional & Scientific",fg:27.51,mg:20.82},
+  {name:"Wholesale & Retail",fg:26.55,mg:4.68},
+  {name:"Construction",fg:21.52,mg:4.12},
+  {name:"Health & Social Work",fg:14.73,mg:19.32},
+  {name:"Transport & Storage",fg:14.33,mg:4.99},
+  {name:"Education",fg:13.60,mg:8.08},
+  {name:"Admin & Support",fg:13.34,mg:23.44},
+  {name:"Manufacturing",fg:10.38,mg:7.79},
+  {name:"Financial & Insurance",fg:10.32,mg:7.42},
+  {name:"Agriculture",fg:3.88,mg:11.21},
+  {name:"Electricity & Gas",fg:-6.30,mg:-4.29}
+];
+
+const govGrowth = [
+  {name:"South Batinah",fg:77.26,mg:44.51},
+  {name:"Al-Wusta",fg:53.74,mg:21.45},
+  {name:"Al-Dakhiliyah",fg:43.99,mg:38.24},
+  {name:"Musandam",fg:33.33,mg:56.38},
+  {name:"North Al-Sharqiya",fg:32.30,mg:26.72},
+  {name:"Al-Dhahirah",fg:29.37,mg:22.27},
+  {name:"Al-Buraimi",fg:27.43,mg:0.45},
+  {name:"Dhofar",fg:23.22,mg:17.04},
+  {name:"Muscat",fg:19.20,mg:10.75},
+  {name:"South Al-Sharqiya",fg:18.07,mg:11.48},
+  {name:"North Batinah",fg:12.72,mg:25.57}
+];
+
+// ===== CHART DEFAULTS =====
+Chart.defaults.color = '#8896b0';
+Chart.defaults.borderColor = 'rgba(30,45,74,0.5)';
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+Chart.defaults.font.size = 12;
+Chart.defaults.plugins.legend.display = false;
+Chart.defaults.scale.grid = { color: 'rgba(30,45,74,0.4)', lineWidth: 0.5 };
+
+const FEMALE = '#E879A8';
+const MALE = '#60A5FA';
+const GOLD = '#fbbf24';
+
+// ===== 1. TIMELINE CHART =====
+new Chart(document.getElementById('timelineChart'), {
+  type: 'line',
+  data: {
+    labels: timeline.map(t => t.period),
+    datasets: [
+      {
+        label: 'Male',
+        data: timeline.map(t => t.male),
+        borderColor: MALE,
+        backgroundColor: 'rgba(96,165,250,0.08)',
+        borderWidth: 2.5,
+        fill: true,
+        tension: 0.35,
+        pointRadius: 4,
+        pointBackgroundColor: MALE,
+        pointBorderColor: '#111827',
+        pointBorderWidth: 2
+      },
+      {
+        label: 'Female',
+        data: timeline.map(t => t.female),
+        borderColor: FEMALE,
+        backgroundColor: 'rgba(232,121,168,0.08)',
+        borderWidth: 2.5,
+        fill: true,
+        tension: 0.35,
+        pointRadius: 4,
+        pointBackgroundColor: FEMALE,
+        pointBorderColor: '#111827',
+        pointBorderWidth: 2
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    aspectRatio: 2.5,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { display: true, position: 'top', labels: { usePointStyle: true, pointStyle: 'circle', padding: 20 } },
+      tooltip: {
+        backgroundColor: '#1a2237',
+        borderColor: '#1e2d4a',
+        borderWidth: 1,
+        padding: 12,
+        callbacks: {
+          label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString()}`
+        }
+      }
+    },
+    scales: {
+      y: { ticks: { callback: v => (v/1000)+'K' }, beginAtZero: false }
+    }
+  }
+});
+
+// ===== 2. FEMALE PCT TREND =====
+new Chart(document.getElementById('femalePctChart'), {
+  type: 'line',
+  data: {
+    labels: timeline.map(t => t.period),
+    datasets: [{
+      label: 'Female %',
+      data: timeline.map(t => t.female_pct),
+      borderColor: FEMALE,
+      backgroundColor: 'rgba(232,121,168,0.1)',
+      borderWidth: 3,
+      fill: true,
+      tension: 0.35,
+      pointRadius: 5,
+      pointBackgroundColor: FEMALE,
+      pointBorderColor: '#111827',
+      pointBorderWidth: 2
+    }]
+  },
+  options: {
+    responsive: true,
+    aspectRatio: 3,
+    plugins: {
+      tooltip: {
+        backgroundColor: '#1a2237',
+        callbacks: { label: ctx => ctx.parsed.y + '%' }
+      }
+    },
+    scales: {
+      y: { min: 26, max: 31, ticks: { callback: v => v+'%' } }
+    }
+  }
+});
+
+// ===== 3. SECTOR FEMALE PCT BAR =====
+const sectorsSorted = [...sectors].sort((a,b) => b.fpct - a.fpct);
+new Chart(document.getElementById('sectorBarChart'), {
+  type: 'bar',
+  data: {
+    labels: sectorsSorted.map(s => s.name),
+    datasets: [{
+      data: sectorsSorted.map(s => s.fpct),
+      backgroundColor: sectorsSorted.map(s => {
+        if (s.fpct >= 45) return FEMALE;
+        if (s.fpct >= 30) return 'rgba(232,121,168,0.6)';
+        return 'rgba(232,121,168,0.3)';
+      }),
+      borderRadius: 4,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    aspectRatio: 1.2,
+    plugins: {
+      tooltip: { callbacks: { label: ctx => ctx.parsed.x + '% female' } }
+    },
+    scales: {
+      x: { max: 75, ticks: { callback: v => v+'%' } },
+      y: { ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+// ===== 4. SECTOR STACKED BARS (HTML) =====
+(function() {
+  const el = document.getElementById('sectorBars');
+  const top12 = sectors.slice(0, 12);
+  const maxTotal = Math.max(...top12.map(s => s.total));
+  let html = '<div class="bar-table">';
+  top12.forEach(s => {
+    const maleW = (s.male / maxTotal * 100).toFixed(1);
+    const femaleW = (s.female / maxTotal * 100).toFixed(1);
+    html += `<div class="bar-row">
+      <div class="bar-label" title="${s.name}">${s.name}</div>
+      <div class="bar-track">
+        <div class="bar-fill-male" style="width:${maleW}%"></div>
+        <div class="bar-fill-female" style="width:${femaleW}%"></div>
+      </div>
+      <div class="bar-value pink">${s.fpct}%</div>
+    </div>`;
+  });
+  html += '</div>';
+  html += '<div class="legend" style="margin-top:12px"><div class="legend-item"><div class="legend-dot male"></div>Male</div><div class="legend-item"><div class="legend-dot female"></div>Female</div><div class="legend-item" style="margin-left:auto;font-size:12px;color:var(--text-muted)">% = female share</div></div>';
+  el.innerHTML = html;
+})();
+
+// ===== 5. SECTOR GROWTH =====
+new Chart(document.getElementById('sectorGrowthChart'), {
+  type: 'bar',
+  data: {
+    labels: sectorGrowth.map(s => s.name),
+    datasets: [{
+      label: 'Female Growth %',
+      data: sectorGrowth.map(s => s.fg),
+      backgroundColor: sectorGrowth.map(s => s.fg >= 0 ? FEMALE : 'rgba(248,113,113,0.7)'),
+      borderRadius: 3,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    aspectRatio: 1.1,
+    plugins: {
+      tooltip: { callbacks: { label: ctx => (ctx.parsed.x >= 0 ? '+' : '') + ctx.parsed.x + '%' } }
+    },
+    scales: {
+      x: { ticks: { callback: v => v+'%' } },
+      y: { ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+// ===== 6. GOV GROWTH =====
+new Chart(document.getElementById('govGrowthChart'), {
+  type: 'bar',
+  data: {
+    labels: govGrowth.map(g => g.name),
+    datasets: [
+      {
+        label: 'Female Growth %',
+        data: govGrowth.map(g => g.fg),
+        backgroundColor: FEMALE,
+        borderRadius: 3,
+        borderSkipped: false
+      },
+      {
+        label: 'Male Growth %',
+        data: govGrowth.map(g => g.mg),
+        backgroundColor: MALE,
+        borderRadius: 3,
+        borderSkipped: false
+      }
+    ]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    aspectRatio: 1.1,
+    plugins: {
+      legend: { display: true, position: 'top', labels: { usePointStyle: true, pointStyle: 'circle', padding: 16 } },
+      tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': +' + ctx.parsed.x + '%' } }
+    },
+    scales: {
+      x: { ticks: { callback: v => v+'%' } },
+      y: { ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+// ===== 7. GOV FEMALE PCT =====
+const govSorted = [...govs].sort((a,b) => b.fpct - a.fpct);
+new Chart(document.getElementById('govChart'), {
+  type: 'bar',
+  data: {
+    labels: govSorted.map(g => g.name),
+    datasets: [{
+      data: govSorted.map(g => g.fpct),
+      backgroundColor: govSorted.map(g => {
+        if (g.fpct >= 40) return FEMALE;
+        if (g.fpct >= 30) return 'rgba(232,121,168,0.6)';
+        return 'rgba(232,121,168,0.3)';
+      }),
+      borderRadius: 6,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true,
+    aspectRatio: 2.2,
+    plugins: {
+      tooltip: { callbacks: { label: ctx => ctx.parsed.y + '% female' } }
+    },
+    scales: {
+      y: { max: 50, ticks: { callback: v => v+'%' } },
+      x: { ticks: { font: { size: 11 }, maxRotation: 45 } }
+    }
+  }
+});
+
+// ===== 8. GOV ABSOLUTE =====
+new Chart(document.getElementById('govAbsChart'), {
+  type: 'bar',
+  data: {
+    labels: govs.slice(1).map(g => g.name), // exclude Muscat (too big)
+    datasets: [
+      {
+        label: 'Male',
+        data: govs.slice(1).map(g => g.male),
+        backgroundColor: MALE,
+        borderRadius: 3
+      },
+      {
+        label: 'Female',
+        data: govs.slice(1).map(g => g.female),
+        backgroundColor: FEMALE,
+        borderRadius: 3
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    aspectRatio: 2,
+    plugins: {
+      legend: { display: true, position: 'top', labels: { usePointStyle: true, pointStyle: 'circle', padding: 16 } },
+      tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.parsed.y.toLocaleString() } },
+      title: { display: true, text: 'Excluding Muscat (2M+ workers) for scale clarity', color: '#5a6a85', font: { size: 11, weight: 'normal' } }
+    },
+    scales: {
+      y: { ticks: { callback: v => (v/1000)+'K' } },
+      x: { ticks: { font: { size: 11 }, maxRotation: 45 } }
+    }
+  }
+});
+
+// ===== 9. SKILL CHART =====
+new Chart(document.getElementById('skillChart'), {
+  type: 'bar',
+  data: {
+    labels: skills.map(s => s.name),
+    datasets: [
+      {
+        label: 'Male',
+        data: skills.map(s => s.male),
+        backgroundColor: MALE,
+        borderRadius: 4
+      },
+      {
+        label: 'Female',
+        data: skills.map(s => s.female),
+        backgroundColor: FEMALE,
+        borderRadius: 4
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    aspectRatio: 1.4,
+    plugins: {
+      legend: { display: true, position: 'top', labels: { usePointStyle: true, pointStyle: 'circle', padding: 16 } },
+      tooltip: {
+        callbacks: {
+          afterBody: (items) => {
+            const idx = items[0].dataIndex;
+            return `Female share: ${skills[idx].fpct}%`;
+          }
+        }
+      }
+    },
+    scales: {
+      y: { ticks: { callback: v => (v/1000)+'K' } }
+    }
+  }
+});
+
+// ===== 10. PROF DEPT CHART =====
+const profSorted = [...profDepts].sort((a,b) => b.fpct - a.fpct);
+new Chart(document.getElementById('profChart'), {
+  type: 'bar',
+  data: {
+    labels: profSorted.map(p => p.name),
+    datasets: [{
+      data: profSorted.map(p => p.fpct),
+      backgroundColor: profSorted.map(p => {
+        if (p.fpct >= 40) return FEMALE;
+        if (p.fpct >= 20) return 'rgba(232,121,168,0.6)';
+        return 'rgba(232,121,168,0.25)';
+      }),
+      borderRadius: 4,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    aspectRatio: 1.3,
+    plugins: {
+      tooltip: { callbacks: { label: ctx => ctx.parsed.x + '% female' } }
+    },
+    scales: {
+      x: { max: 55, ticks: { callback: v => v+'%' } },
+      y: { ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+// ===== 11. PROF SPECTRUM =====
+const profSpectrum = [...profDepts].sort((a,b) => b.fpct - a.fpct);
+new Chart(document.getElementById('profSpectrumChart'), {
+  type: 'bar',
+  data: {
+    labels: profSpectrum.map(p => p.name),
+    datasets: [
+      {
+        label: 'Female %',
+        data: profSpectrum.map(p => p.fpct),
+        backgroundColor: FEMALE,
+        borderRadius: 3
+      },
+      {
+        label: 'Male %',
+        data: profSpectrum.map(p => 100 - p.fpct),
+        backgroundColor: MALE,
+        borderRadius: 3
+      }
+    ]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    aspectRatio: 1.4,
+    plugins: {
+      legend: { display: true, position: 'top', labels: { usePointStyle: true, pointStyle: 'circle', padding: 16 } },
+      tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.parsed.x.toFixed(1) + '%' } }
+    },
+    scales: {
+      x: { stacked: true, max: 100, ticks: { callback: v => v+'%' } },
+      y: { stacked: true, ticks: { font: { size: 11 } } }
+    }
+  }
+});
+</script>
+</body>
+</html>
